@@ -1,0 +1,23 @@
+sequenceDiagram
+    autonumber
+    actor W as Worker
+    actor A as Barangay Admin
+    participant UI as Browser
+    participant API as api.php
+    participant DB as MySQL
+    W->>UI: Submit ID type + Barangay Clearance no.
+    UI->>API: POST verification_submit
+    API->>DB: INSERT verifications (status = pending)  [trigger: workers only]
+    A->>UI: Open admin panel, review request
+    UI->>API: POST admin_verify (approve / reject)
+    API->>DB: UPDATE verifications SET status, reviewed_by  [trigger: reviewer must be admin]
+    API->>DB: INSERT notifications
+    W->>UI: Try to bid on a task
+    UI->>API: POST bid_place
+    API->>DB: INSERT bids
+    alt worker has an approved verification
+        DB-->>API: row stored
+    else not verified
+        DB-->>API: ERROR "TaskKo rule: Only Barangay-verified workers can bid."
+    end
+    API-->>UI: JSON result

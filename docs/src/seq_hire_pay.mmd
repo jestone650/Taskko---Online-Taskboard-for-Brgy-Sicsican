@@ -1,0 +1,31 @@
+sequenceDiagram
+    autonumber
+    actor C as Client (resident)
+    actor W as Worker (verified)
+    participant UI as Browser (index.html + app.js)
+    participant API as api.php
+    participant DB as MySQL (taskko_db)
+    C->>UI: Post task (title, category, budget)
+    UI->>API: POST task_create
+    API->>DB: INSERT tasks  [trigger: client must be an active client]
+    W->>UI: Send bid / counter-offer
+    UI->>API: POST bid_place
+    API->>DB: BEGIN
+    API->>DB: INSERT bids  [trigger: verified worker, open task] / UNIQUE(task, worker)
+    API->>DB: UPDATE tasks SET status='bidding'
+    API->>DB: INSERT notifications
+    API->>DB: COMMIT
+    C->>UI: Accept a bid
+    UI->>API: POST bid_accept
+    API->>DB: BEGIN
+    API->>DB: UPDATE bids accepted, others rejected
+    API->>DB: UPDATE tasks in_progress + worker + agreed_price  [trigger: needs accepted bid, price locks]
+    API->>DB: INSERT conversations / messages / notifications
+    API->>DB: COMMIT
+    C->>UI: Mark done and record payment
+    UI->>API: POST task_complete
+    API->>DB: BEGIN
+    API->>DB: UPDATE tasks completed  [trigger: only from in_progress]
+    API->>DB: INSERT payments  [CHECK: GCash/Maya needs reference, trigger: matches agreed price]
+    API->>DB: COMMIT, or ROLLBACK if any rule is violated
+    API-->>UI: JSON result or rule message

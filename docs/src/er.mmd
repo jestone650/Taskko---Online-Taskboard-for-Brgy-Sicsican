@@ -1,0 +1,102 @@
+erDiagram
+    users ||--o{ verifications : "submits"
+    users ||--o{ verifications : "reviews (admin)"
+    users ||--o{ tasks : "posts (client)"
+    users ||--o{ tasks : "hired for (worker)"
+    users ||--o{ bids : "places (worker)"
+    users ||--o{ worker_skills : "has"
+    users ||--o{ payments : "pays / receives"
+    users ||--o{ reviews : "writes / receives"
+    users ||--o{ conversations : "client / worker"
+    users ||--o{ messages : "sends"
+    users ||--o{ notifications : "receives"
+    categories ||--o{ skills : "groups"
+    categories ||--o{ tasks : "classifies"
+    skills ||--o{ worker_skills : "listed in"
+    tasks ||--o{ bids : "receives"
+    tasks ||--o| payments : "settled by"
+    tasks ||--o{ reviews : "rated in"
+    tasks ||--o{ conversations : "discussed in"
+    tasks ||--o{ notifications : "about"
+    conversations ||--o{ messages : "contains"
+
+    users {
+        INT user_id PK
+        VARCHAR email UK
+        VARCHAR password_hash
+        ENUM role "client, worker, admin"
+        VARCHAR first_name
+        VARCHAR last_name
+        TINYINT is_active
+    }
+    verifications {
+        INT verification_id PK
+        INT user_id FK
+        VARCHAR clearance_no
+        ENUM status "pending, approved, rejected"
+        INT reviewed_by FK
+    }
+    categories {
+        INT category_id PK
+        VARCHAR name UK
+    }
+    skills {
+        INT skill_id PK
+        INT category_id FK
+        VARCHAR name UK
+    }
+    worker_skills {
+        INT user_id PK, FK
+        INT skill_id PK, FK
+    }
+    tasks {
+        INT task_id PK
+        INT client_id FK
+        INT category_id FK
+        INT assigned_worker_id FK
+        VARCHAR title
+        DECIMAL budget "CHECK > 0"
+        DECIMAL agreed_price "locked after hire"
+        ENUM status "open, bidding, in_progress, completed, cancelled"
+    }
+    bids {
+        INT bid_id PK
+        INT task_id FK
+        INT worker_id FK
+        DECIMAL amount "CHECK > 0"
+        ENUM status "pending, accepted, rejected, withdrawn"
+    }
+    payments {
+        INT payment_id PK
+        INT task_id FK, UK
+        INT payer_id FK
+        INT payee_id FK
+        DECIMAL amount
+        ENUM method "cash, gcash, maya"
+        VARCHAR reference_no "required if not cash"
+    }
+    reviews {
+        INT review_id PK
+        INT task_id FK
+        INT reviewer_id FK
+        INT reviewee_id FK
+        TINYINT rating "CHECK 1-5"
+    }
+    conversations {
+        INT conversation_id PK
+        INT client_id FK
+        INT worker_id FK
+        INT task_id FK
+    }
+    messages {
+        INT message_id PK
+        INT conversation_id FK
+        INT sender_id FK
+        TEXT body
+    }
+    notifications {
+        INT notification_id PK
+        INT user_id FK
+        INT task_id FK
+        VARCHAR type
+    }

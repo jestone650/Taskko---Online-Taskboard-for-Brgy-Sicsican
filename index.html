@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TaskKo — Barangay Sicsican</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@400;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="assets/style.css"/>
+</head>
+<body>
+
+<!-- ═════════════ AUTH ═════════════ -->
+<div class="auth-screen" id="auth-screen" style="display:none">
+  <div class="auth-left">
+    <div class="auth-brand">TaskKo</div>
+    <div class="auth-tagline">The community task board for<br/>Barangay Sicsican. Find work,<br/>hire locally, get things done.</div>
+    <div class="auth-feature">
+      <div class="auth-feature-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+      <div class="auth-feature-text"><b>Instant Budget Bidding</b>Post a price — workers accept it or counter-offer.</div>
+    </div>
+    <div class="auth-feature">
+      <div class="auth-feature-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+      <div class="auth-feature-text"><b>Barangay Verified Workers</b>Valid ID + Barangay Clearance checked by the admin.</div>
+    </div>
+    <div class="auth-feature">
+      <div class="auth-feature-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
+      <div class="auth-feature-text"><b>Cash, GCash or Maya</b>Pay the way that works for you.</div>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-box">
+      <div class="auth-mobile-brand">TaskKo <span>Barangay Sicsican</span></div>
+      <div class="file-warning" id="file-warning" style="display:none">
+        <b>Open this through a web server.</b> TaskKo needs PHP for its database. Put the <code>taskko</code> folder in <code>C:\xampp\htdocs</code>, start Apache in XAMPP, then visit <code>http://localhost/taskko</code>.
+      </div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchAuthTab('login')" id="atab-login">Sign In</button>
+        <button class="auth-tab" onclick="switchAuthTab('register')" id="atab-register">Register</button>
+      </div>
+
+      <form id="auth-login" onsubmit="doLogin(event)">
+        <div class="auth-title">Welcome back!</div>
+        <div class="auth-sub">Sign in to your TaskKo account</div>
+        <div class="demo-accounts">
+          <div class="demo-title">Demo accounts — click to fill</div>
+          <div class="demo-row"><span class="demo-cred">maria@sicsican.ph / 1234 <em>client</em></span><span class="demo-fill" onclick="fillLogin('maria@sicsican.ph','1234')">Fill ↗</span></div>
+          <div class="demo-row"><span class="demo-cred">juan@sicsican.ph / 1234 <em>worker</em></span><span class="demo-fill" onclick="fillLogin('juan@sicsican.ph','1234')">Fill ↗</span></div>
+          <div class="demo-row"><span class="demo-cred">bong@sicsican.ph / 1234 <em>unverified</em></span><span class="demo-fill" onclick="fillLogin('bong@sicsican.ph','1234')">Fill ↗</span></div>
+          <div class="demo-row"><span class="demo-cred">admin@sicsican.ph / admin <em>admin</em></span><span class="demo-fill" onclick="fillLogin('admin@sicsican.ph','admin')">Fill ↗</span></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-email">Email</label>
+          <input class="form-input" id="login-email" type="email" placeholder="your@email.com" autocomplete="username" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-pass">Password</label>
+          <input class="form-input" id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password" required/>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Sign In</button>
+        <div class="auth-switch">Don't have an account? <span onclick="switchAuthTab('register')">Register here</span></div>
+      </form>
+
+      <form id="auth-register" style="display:none" onsubmit="doRegister(event)">
+        <div class="auth-title">Join TaskKo</div>
+        <div class="auth-sub">Create your Barangay Sicsican account</div>
+        <div class="form-group">
+          <label class="form-label">I am a...</label>
+          <div class="role-grid">
+            <div class="role-card selected" onclick="selectRole('client',this)">
+              <div class="role-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+              <div class="role-label">Resident / Client</div>
+              <div class="role-desc">Post tasks &amp; hire</div>
+            </div>
+            <div class="role-card" onclick="selectRole('worker',this)">
+              <div class="role-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg></div>
+              <div class="role-label">Tasker / Worker</div>
+              <div class="role-desc">Offer services &amp; bid</div>
+            </div>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label" for="reg-fname">First name</label><input class="form-input" id="reg-fname" placeholder="Juan" required/></div>
+          <div class="form-group"><label class="form-label" for="reg-lname">Last name</label><input class="form-input" id="reg-lname" placeholder="Dela Cruz" required/></div>
+        </div>
+        <div class="form-group"><label class="form-label" for="reg-email">Email</label><input class="form-input" id="reg-email" type="email" placeholder="your@email.com" autocomplete="username" required/></div>
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label" for="reg-pass">Password</label><input class="form-input" id="reg-pass" type="password" placeholder="Min. 6 characters" minlength="6" autocomplete="new-password" required/></div>
+          <div class="form-group"><label class="form-label" for="reg-phone">Mobile no.</label><input class="form-input" id="reg-phone" placeholder="09xx xxx xxxx"/></div>
+        </div>
+        <div class="form-group"><label class="form-label" for="reg-loc">Purok / Street in Brgy. Sicsican</label><input class="form-input" id="reg-loc" placeholder="e.g. Purok 3"/></div>
+        <button class="btn btn-primary btn-block" type="submit">Create Account</button>
+        <div class="auth-switch">Already have an account? <span onclick="switchAuthTab('login')">Sign in</span></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ═════════════ APP ═════════════ -->
+<div class="shell" id="main-app" style="display:none">
+<div class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-logo">TaskKo</div>
+    <div class="brand-sub">Barangay Sicsican</div>
+  </div>
+  <div class="nav-section">Main</div>
+  <button class="nav-item" onclick="nav('dashboard')" id="nav-dashboard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    Dashboard
+  </button>
+  <button class="nav-item" onclick="nav('tasks')" id="nav-tasks">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+    <span id="nav-tasks-label">Task Board</span>
+    <span class="nav-badge" id="open-count"></span>
+  </button>
+  <button class="nav-item" onclick="nav('post')" id="nav-post">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    Post a Task
+  </button>
+  <div class="nav-section">Community</div>
+  <button class="nav-item" onclick="nav('workers')" id="nav-workers">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+    Workers
+  </button>
+  <button class="nav-item" onclick="nav('messages')" id="nav-messages">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+    Messages
+    <span class="nav-badge teal" id="msg-count"></span>
+  </button>
+  <div class="nav-section">Account</div>
+  <button class="nav-item" onclick="nav('profile')" id="nav-profile">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    My Profile
+  </button>
+  <button class="nav-item" onclick="nav('admin')" id="nav-admin">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    Admin Panel
+    <span class="nav-badge amber" id="verif-count"></span>
+  </button>
+  <div class="sidebar-footer">
+    <div class="user-row">
+      <div id="side-av"></div>
+      <div style="min-width:0">
+        <div class="user-name" id="side-name"></div>
+        <div class="user-role" id="side-role"></div>
+      </div>
+    </div>
+    <button class="btn btn-ghost btn-sm btn-block" style="margin-top:10px" onclick="doLogout()">Sign out</button>
+    <div class="db-note" id="db-note"></div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0">
+      <button class="btn-icon menu-btn" onclick="toggleSidebar(true)" aria-label="Open menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+      <div class="page-title" id="topbar-title">Dashboard</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-primary btn-sm" id="top-post" onclick="nav('post')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span class="hide-sm">Post Task</span>
+      </button>
+      <div class="notif-wrap">
+        <button class="btn-icon" onclick="toggleNotifs()" aria-label="Notifications">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span class="dot-count" id="notif-count"></span>
+        </button>
+        <div class="notif-panel" id="notif-panel"></div>
+      </div>
+      <div id="top-av" style="cursor:pointer" onclick="nav('profile')"></div>
+    </div>
+  </div>
+
+  <div class="content-area">
+    <div class="page" id="page-dashboard"></div>
+
+    <div class="page" id="page-tasks">
+      <div class="board-tools">
+        <input class="form-input" id="f-q" placeholder="Search tasks, e.g. faucet, Purok 2…" oninput="debounceBoard()"/>
+        <select class="form-input" id="f-status" onchange="board.status=this.value;renderTasks()">
+          <option value="active">Open for bids</option>
+          <option value="in_progress">In progress</option>
+          <option value="completed">Completed</option>
+          <option value="all">All statuses</option>
+        </select>
+        <label class="check" id="f-mine-wrap"><input type="checkbox" id="f-mine" onchange="board.mine=this.checked;renderTasks()"/> <span id="f-mine-label">My tasks only</span></label>
+      </div>
+      <div class="filter-row" id="cat-chips" style="margin-bottom:14px"></div>
+      <div class="tasks-grid" id="tasks-grid"></div>
+    </div>
+
+    <div class="page" id="page-post">
+      <form class="card post-card" onsubmit="submitTask(event)">
+        <div class="section-head">Post a New Task</div>
+        <p class="muted" style="margin:-8px 0 16px">Set your budget. Verified Sicsican workers can accept it directly or send a counter-offer.</p>
+        <div class="form-group">
+          <label class="form-label" for="new-title">Task title *</label>
+          <input class="form-input" id="new-title" maxlength="120" placeholder="e.g. Fix leaking faucet in kitchen" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="new-desc">Description</label>
+          <textarea class="form-input" id="new-desc" maxlength="2000" placeholder="What needs to be done, tools needed, preferred time…"></textarea>
+        </div>
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label" for="new-cat">Category *</label><select class="form-input" id="new-cat"></select></div>
+          <div class="form-group"><label class="form-label" for="new-budget">Budget (₱) *</label><input class="form-input" id="new-budget" type="number" min="20" max="100000" step="10" placeholder="e.g. 300" required/></div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label" for="new-urgency">When</label><select class="form-input" id="new-urgency"></select></div>
+          <div class="form-group"><label class="form-label" for="new-loc">Location in Barangay</label><input class="form-input" id="new-loc" maxlength="100" placeholder="e.g. Purok 3"/></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Payment method</label>
+          <div class="seg" id="new-pay">
+            <label><input type="radio" name="pay" value="cash" checked/><span>Cash on completion</span></label>
+            <label><input type="radio" name="pay" value="gcash"/><span>GCash</span></label>
+            <label><input type="radio" name="pay" value="maya"/><span>Maya</span></label>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          Publish Task to Sicsican Board
+        </button>
+      </form>
+    </div>
+
+    <div class="page" id="page-workers">
+      <div class="board-tools">
+        <input class="form-input" id="w-q" placeholder="Search by name, skill or purok…" oninput="renderWorkerGrid()"/>
+        <label class="check"><input type="checkbox" id="w-verified" onchange="renderWorkerGrid()"/> Verified only</label>
+      </div>
+      <div class="workers-grid" id="workers-grid"></div>
+    </div>
+
+    <div class="page" id="page-messages">
+      <div class="chat-layout" id="chat-layout">
+        <div class="card chat-list">
+          <div class="section-head" style="padding:4px 4px 10px;font-size:13px;margin:0">Conversations</div>
+          <div id="chat-list-sidebar"></div>
+        </div>
+        <div id="chat-main-panel" class="chat-main"></div>
+      </div>
+    </div>
+
+    <div class="page" id="page-profile"></div>
+    <div class="page" id="page-admin"></div>
+  </div>
+</div>
+</div>
+
+<!-- ═════════════ MODALS ═════════════ -->
+<div class="overlay" id="task-overlay"><div class="modal modal-lg">
+  <div class="modal-head"><div class="modal-title" id="modal-title">Task</div><button class="btn-icon x" onclick="closeOverlay('task-overlay')" aria-label="Close">✕</button></div>
+  <div class="modal-body" id="modal-body"></div>
+</div></div>
+
+<div class="overlay" id="user-overlay"><div class="modal">
+  <div class="modal-head"><div class="modal-title" id="um-title">Profile</div><button class="btn-icon x" onclick="closeOverlay('user-overlay')" aria-label="Close">✕</button></div>
+  <div class="modal-body" id="um-body"></div>
+</div></div>
+
+<div class="overlay" id="rate-overlay"><div class="modal modal-sm">
+  <div class="modal-head"><div class="modal-title">Leave a Review</div><button class="btn-icon x" onclick="closeOverlay('rate-overlay')" aria-label="Close">✕</button></div>
+  <div class="modal-body">
+    <div class="muted" style="margin-bottom:12px" id="rate-target"></div>
+    <div class="form-label">Rating</div>
+    <div class="stars-input" id="star-input"></div>
+    <div class="form-group" style="margin-top:10px">
+      <label class="form-label" for="rate-comment">Comment</label>
+      <textarea class="form-input" id="rate-comment" placeholder="Share your experience..." rows="3" maxlength="1000"></textarea>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="submitReview()">Submit Review</button>
+  </div>
+</div></div>
+
+<div class="overlay" id="pay-overlay"><div class="modal modal-sm">
+  <div class="modal-head"><div class="modal-title">Complete &amp; Pay</div><button class="btn-icon x" onclick="closeOverlay('pay-overlay')" aria-label="Close">✕</button></div>
+  <div class="modal-body" id="pay-body"></div>
+</div></div>
+
+<div class="toast" id="toast"><span id="toast-msg"></span></div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
